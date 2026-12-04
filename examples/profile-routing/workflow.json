@@ -1,0 +1,72 @@
+{
+  "name": "Обработка анкет",
+  "nodes": [
+    {
+      "id": "4d03426e-e063-5a17-b398-71ecf6f0dcbd",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "0bfd2060-b6c5-5781-ae98-c6a2b54c839a",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"profiles\": [\n    {\n      \"alias\": \"  Pilot A  \",\n      \"mode\": \"bike\"\n    },\n    {\n      \"alias\": \"   \",\n      \"mode\": \"car\"\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "6842ce07-c10e-53e0-b7d9-9ff00777c54d",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  return { routes: input.profiles.map(profile => {\n    const alias = profile.alias.trim();\n    if (!alias || !['bike', 'car'].includes(profile.mode)) return { route: 'clarify' };\n    return { route: profile.mode, alias };\n  }) };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

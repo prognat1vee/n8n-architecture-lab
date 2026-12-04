@@ -1,0 +1,72 @@
+{
+  "name": "Приём заявок с портала",
+  "nodes": [
+    {
+      "id": "9d30ac14-ce15-501d-937d-6cb3fe197a03",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "557f55ac-3c63-5ed6-bd06-69b31f6bb169",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"sessionValid\": true,\n  \"form\": {\n    \"role\": \"designer\",\n    \"slot\": \"  \"\n  },\n  \"required\": [\n    \"role\",\n    \"slot\"\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "4955a89b-d3f9-58ba-a1e3-fee736d5278f",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  if (!input.sessionValid) return { status: 'sign-in' };\n  const missing = input.required.filter(key => !String(input.form[key] ?? '').trim());\n  return missing.length ? { status: 'incomplete', missing } : { status: 'queued' };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

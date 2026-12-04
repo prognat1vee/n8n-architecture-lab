@@ -1,0 +1,72 @@
+{
+  "name": "Расчёт показателей за период",
+  "nodes": [
+    {
+      "id": "585d2135-ed81-54fb-9527-05441f28f4f4",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "93d27eb0-a7f4-53a7-a6c8-fc7ab0a0d8e8",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"from\": \"2030-04-01\",\n  \"until\": \"2030-05-01\",\n  \"entries\": [\n    {\n      \"day\": \"2030-04-01\",\n      \"units\": 4\n    },\n    {\n      \"day\": \"2030-04-28\",\n      \"units\": 3\n    },\n    {\n      \"day\": \"2030-05-01\",\n      \"units\": 9\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "5be4b9cc-0be6-5d92-98b2-c63060b712b1",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const period = input.entries.filter(row => row.day >= input.from && row.day < input.until);\n  return { records: period.length, units: period.reduce((sum, row) => sum + row.units, 0) };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

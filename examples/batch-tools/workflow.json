@@ -1,0 +1,72 @@
+{
+  "name": "Общие компоненты автоматизации",
+  "nodes": [
+    {
+      "id": "a3db97db-bb5e-5adf-8e04-534b32fadebf",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "2c43ce1b-d23c-5876-8df5-e54caf39ebb1",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"values\": [\n    \"A\",\n    \"B\",\n    \"C\",\n    \"D\",\n    \"E\"\n  ],\n  \"size\": 2\n} }];"
+      }
+    },
+    {
+      "id": "5e3dd99c-8d4b-5212-ae81-be1cac86d4ea",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  if (!Number.isInteger(input.size) || input.size < 1) throw new Error('Размер партии должен быть положительным целым');\n  const batches = [];\n  for (let start = 0; start < input.values.length; start += input.size) {\n    batches.push(input.values.slice(start, start + input.size));\n  }\n  return { batches };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

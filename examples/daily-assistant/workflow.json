@@ -1,0 +1,72 @@
+{
+  "name": "Помощник с ежедневной сводкой",
+  "nodes": [
+    {
+      "id": "189d88b6-a6a7-57b1-ae84-436ecee053de",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "dae20e04-42a4-56bb-85ab-ed677388d7ae",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"today\": \"2030-04-10\",\n  \"tasks\": [\n    {\n      \"label\": \"Макет\",\n      \"due\": \"2030-04-09\",\n      \"done\": false\n    },\n    {\n      \"label\": \"Пример\",\n      \"due\": \"2030-04-10\",\n      \"done\": true\n    },\n    {\n      \"label\": \"План\",\n      \"due\": \"2030-04-12\",\n      \"done\": false\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "e56c6e0a-64ea-5537-bad4-9f3f86458829",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const agenda = input.tasks.filter(task => !task.done && task.due <= input.today)\n    .map(task => task.label);\n  return { agenda };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

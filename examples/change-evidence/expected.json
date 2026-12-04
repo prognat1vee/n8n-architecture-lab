@@ -1,0 +1,13 @@
+{
+  "revision": "demo-r2",
+  "references": [
+    {
+      "requirement": "Убрать пробелы по краям",
+      "ref": { "revision": "demo-r2", "path": "format.js", "line": 2, "quote": "  return value.trim();" }
+    }
+  ],
+  "needsReview": [
+    { "requirement": "Отклонить пустое название", "reason": "другая ревизия" },
+    { "requirement": "Ограничить длину названия", "reason": "нет ссылки" }
+  ]
+}

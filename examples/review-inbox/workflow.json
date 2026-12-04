@@ -1,0 +1,97 @@
+{
+  "name": "Отзывы из двух источников",
+  "nodes": [
+    {
+      "id": "5b3e511d-4197-4052-8bba-77c0e0295565",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "6fe83c4a-3556-4ca5-b86f-53caebff4a4a",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"catalog\": [\n    {\n      \"key\": \"10\",\n      \"stars\": 5\n    },\n    {\n      \"key\": \"11\",\n      \"stars\": 2\n    },\n    {\n      \"key\": \"11\",\n      \"stars\": 2\n    }\n  ],\n  \"store\": [\n    {\n      \"reviewId\": \"11\",\n      \"score\": 4\n    }\n  ],\n  \"seen\": [\n    [\n      \"catalog\",\n      \"10\"\n    ]\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "01e6cb1c-d76e-4b87-874e-22cecbe790c0",
+      "name": "Привести к общей схеме",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { catalog, store, seen } = $input.first().json;\nconst reviews = [\n  ...catalog.map(({ key, stars }) => ({ source: 'catalog', id: key, rating: stars })),\n  ...store.map(({ reviewId, score }) => ({ source: 'store', id: reviewId, rating: score })),\n];\nfor (const review of reviews) {\n  if (typeof review.id !== 'string' || !review.id.trim() ||\n      !Number.isInteger(review.rating) || review.rating < 1 || review.rating > 5) {\n    throw new Error('Для отзыва нужны ID и целая оценка от 1 до 5');\n  }\n}\nreturn [{ json: { reviews, seen } }];"
+      }
+    },
+    {
+      "id": "3594bc2c-ab7a-4b41-ac6f-94446c6d7db1",
+      "name": "Отобрать новые отзывы",
+      "position": [
+        720,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { reviews, seen } = $input.first().json;\nconst known = new Set(seen.map(pair => JSON.stringify(pair)));\nconst fresh = [];\nfor (const review of reviews) {\n  const key = JSON.stringify([review.source, review.id]);\n  if (known.has(key)) continue;\n  known.add(key);\n  fresh.push(review);\n}\nreturn [{ json: { fresh, skipped: reviews.length - fresh.length } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Привести к общей схеме",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Привести к общей схеме": {
+      "main": [
+        [
+          {
+            "node": "Отобрать новые отзывы",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

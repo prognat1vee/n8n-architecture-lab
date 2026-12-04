@@ -1,0 +1,97 @@
+{
+  "name": "Проверка ссылок в отчёте по задаче",
+  "nodes": [
+    {
+      "id": "7669b074-6018-40e9-be7a-50932b51e318",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "959c7032-cd2e-43b8-8f44-a6263cdad914",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"revision\": \"demo-r2\",\n  \"files\": [\n    {\n      \"path\": \"format.js\",\n      \"lines\": [\n        \"export function formatTitle(value) {\",\n        \"  return value.trim();\",\n        \"}\"\n      ]\n    }\n  ],\n  \"proposals\": [\n    {\n      \"requirement\": \"Убрать пробелы по краям\",\n      \"ref\": {\n        \"revision\": \"demo-r2\",\n        \"path\": \"format.js\",\n        \"line\": 2,\n        \"quote\": \"  return value.trim();\"\n      }\n    },\n    {\n      \"requirement\": \"Отклонить пустое название\",\n      \"ref\": {\n        \"revision\": \"demo-r1\",\n        \"path\": \"format.js\",\n        \"line\": 4,\n        \"quote\": \"  throw new Error('empty');\"\n      }\n    },\n    {\n      \"requirement\": \"Ограничить длину названия\",\n      \"ref\": null\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "8b4d740d-e90e-4efe-9372-62b59a2e1089",
+      "name": "Сверить ссылки с ревизией",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { revision, files, proposals } = $input.first().json;\nconst snapshot = new Map(files.map(file => [file.path, file.lines]));\nconst checks = proposals.map(({ requirement, ref }) => {\n  const lines = ref && snapshot.get(ref.path);\n  let reason;\n  if (!ref) reason = 'нет ссылки';\n  else if (ref.revision !== revision) reason = 'другая ревизия';\n  else if (!lines) reason = 'файл отсутствует';\n  else if (!Number.isInteger(ref.line) || ref.line < 1 || ref.line > lines.length) reason = 'строка вне файла';\n  else if (lines[ref.line - 1] !== ref.quote) reason = 'цитата отличается';\n  if (reason) return { requirement, reason };\n  return { requirement, ref };\n});\nreturn [{ json: { revision, checks } }];"
+      }
+    },
+    {
+      "id": "eae90145-84e1-416d-a5e8-f0eb83a699fb",
+      "name": "Собрать отчёт",
+      "position": [
+        720,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { revision, checks } = $input.first().json;\nreturn [{ json: {\n  revision,\n  references: checks.filter(check => check.ref),\n  needsReview: checks.filter(check => check.reason),\n} }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Сверить ссылки с ревизией",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сверить ссылки с ревизией": {
+      "main": [
+        [
+          {
+            "node": "Собрать отчёт",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

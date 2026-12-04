@@ -1,0 +1,72 @@
+{
+  "name": "Итоги клиентского разговора",
+  "nodes": [
+    {
+      "id": "742dc5cb-081b-51b5-b3b6-b091e52f8c71",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "70d762c0-5606-5e36-b0bb-4b61d090683a",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"segments\": [\n    {\n      \"kind\": \"topic\",\n      \"text\": \"Обсудили цвет макета\"\n    },\n    {\n      \"kind\": \"action\",\n      \"text\": \"Прислать два варианта макета\"\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "c064304f-a1e2-5b24-b15e-0290ba80b35d",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  return { nextSteps: input.segments.filter(segment => segment.kind === 'action')\n    .map(segment => segment.text) };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

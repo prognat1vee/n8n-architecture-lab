@@ -1,0 +1,72 @@
+{
+  "name": "Черновики и эксперименты",
+  "nodes": [
+    {
+      "id": "8ff6518f-ba38-55e2-a8e9-84ae174eb0e4",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "72e1e13e-c596-5bfb-8130-b9fe4047a804",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"graphs\": [\n    {\n      \"label\": \"sketch-A\",\n      \"steps\": []\n    },\n    {\n      \"label\": \"sketch-B\",\n      \"steps\": [\n        \"input\",\n        \"map\"\n      ]\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "19a093ee-5921-55a3-9fb1-e539d3c4031c",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  return { inventory: input.graphs.map(graph => ({\n    label: graph.label, steps: graph.steps.length, empty: graph.steps.length === 0,\n  })) };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

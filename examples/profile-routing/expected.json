@@ -1,0 +1,11 @@
+{
+  "routes": [
+    {
+      "route": "bike",
+      "alias": "Pilot A"
+    },
+    {
+      "route": "clarify"
+    }
+  ]
+}

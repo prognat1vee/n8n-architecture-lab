@@ -1,0 +1,72 @@
+{
+  "name": "Входящие обращения из разных каналов",
+  "nodes": [
+    {
+      "id": "21152ba5-a659-5751-ac46-6aeea945e6c5",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "ef2d84bd-9ec4-5007-b4b1-d5d16a7fd484",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"messages\": [\n    {\n      \"channel\": \"chat-A\",\n      \"thread\": \"7\",\n      \"body\": \"Добрый день\"\n    },\n    {\n      \"channel\": \"chat-B\",\n      \"thread\": \"7\",\n      \"body\": \"Есть вопрос\"\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "aab53415-f5c1-588c-86f9-bc47064be603",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  return { destinations: input.messages.map(message => [message.channel, message.thread]) };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,14 @@
+{
+  "inventory": [
+    {
+      "label": "sketch-A",
+      "steps": 0,
+      "empty": true
+    },
+    {
+      "label": "sketch-B",
+      "steps": 2,
+      "empty": false
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+name: Проверка примеров
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test
+      - run: node scripts/demo.mjs
+      - run: bash scripts/check-n8n.sh

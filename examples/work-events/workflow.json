@@ -1,0 +1,72 @@
+{
+  "name": "Маршрутизация рабочих событий",
+  "nodes": [
+    {
+      "id": "dee44462-82e3-5ca1-a270-960940edbae6",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "1f48e4d9-0eb5-5ce4-9fbd-b43ad1c0133b",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"events\": [\n    \"task.opened\",\n    \"task.changed\",\n    \"sample.unknown\"\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "3d8f06a4-4dfa-5257-8e3a-f502f1c96bdb",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const routes = new Map([['task.opened', 'create'], ['task.changed', 'update']]);\n  return { decisions: input.events.map(event => ({ event, action: routes.get(event) ?? 'unhandled' })) };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

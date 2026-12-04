@@ -1,0 +1,72 @@
+{
+  "name": "Повторный диалог и передача оператору",
+  "nodes": [
+    {
+      "id": "8a5491d5-5988-504d-b205-81d2fedb86e1",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "a895fef4-aced-5794-8f1b-a0ba554d8738",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"state\": \"open\",\n  \"intent\": \"human\",\n  \"event\": \"event-C\",\n  \"seen\": [\n    \"event-B\"\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "d4147beb-285e-5c10-9bf5-0c8cb3ffb6f5",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  if (input.seen.includes(input.event)) return { action: 'skip-repeat', state: input.state };\n  if (input.state === 'open' && input.intent === 'human') {\n    return { action: 'assign-operator', state: 'handed-over' };\n  }\n  return { action: 'keep-state', state: input.state };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

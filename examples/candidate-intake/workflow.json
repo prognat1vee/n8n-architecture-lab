@@ -1,0 +1,72 @@
+{
+  "name": "Отклики в CRM",
+  "nodes": [
+    {
+      "id": "44afaa1d-325f-5d1d-8a82-c1474ee13b27",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "b751fa60-6704-5c50-83e3-77c4c0b95068",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"existing\": {\n    \"reply-A\": \"card-A\"\n  },\n  \"replies\": [\n    \"reply-A\",\n    \"reply-B\",\n    \"reply-B\"\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "86fc78d4-23f9-585a-bb85-b557dba1e385",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const cards = new Map(Object.entries(input.existing));\n  const actions = input.replies.map(reply => {\n    if (cards.has(reply)) return { reply, action: 'reuse', card: cards.get(reply) };\n    const card = 'demo-card-' + (cards.size + 1);\n    cards.set(reply, card);\n    return { reply, action: 'create', card };\n  });\n  return { actions };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,72 @@
+{
+  "name": "Подготовка контента",
+  "nodes": [
+    {
+      "id": "a8399a01-18ea-5074-9f4f-f48ea65cee4d",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "e3d52ec6-a08a-5208-8fbf-f037fbe87c5e",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"jobs\": [\n    {\n      \"id\": \"draft-A\",\n      \"format\": \"text\"\n    },\n    {\n      \"id\": \"draft-B\",\n      \"format\": \"image\"\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "53f744f1-a6f1-5e5d-8a73-c1cafb63cb52",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const handlers = new Map([['text', 'copy'], ['image', 'illustration']]);\n  return { queue: input.jobs.map(job => {\n    if (!handlers.has(job.format)) throw new Error('Неизвестный формат');\n    return { id: job.id, handler: handlers.get(job.format) };\n  }) };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

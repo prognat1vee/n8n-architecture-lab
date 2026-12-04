@@ -1,0 +1,72 @@
+{
+  "name": "Командная отчётность",
+  "nodes": [
+    {
+      "id": "262936a3-c53d-5c38-b8e4-f7ade415e2a7",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "82d0e993-037e-5b0f-a329-28fc5ad6554b",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"rows\": [\n    {\n      \"group\": \"amber\",\n      \"active\": true\n    },\n    {\n      \"group\": \"amber\",\n      \"active\": true\n    },\n    {\n      \"group\": \"teal\",\n      \"active\": false\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "2fd07347-2c7a-5beb-8109-4077febeb40b",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const totals = new Map();\n  for (const row of input.rows) {\n    totals.set(row.group, (totals.get(row.group) ?? 0) + Number(row.active));\n  }\n  return { active: Object.fromEntries(totals) };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

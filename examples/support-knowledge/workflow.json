@@ -1,0 +1,72 @@
+{
+  "name": "Поддержка с базой знаний",
+  "nodes": [
+    {
+      "id": "a70071a2-701b-592c-a768-e5658b8dda7c",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "38f5f1b8-6bdc-5bf9-941e-243c145a5cad",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"threshold\": 0.75,\n  \"matches\": [\n    {\n      \"article\": \"demo-guide\",\n      \"score\": 0.88\n    },\n    {\n      \"article\": \"demo-note\",\n      \"score\": 0.32\n    }\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "e110ba9a-3b7a-5723-bb29-0ceb628bc914",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const articles = input.matches.filter(match => match.score >= input.threshold)\n    .sort((a, b) => b.score - a.score).map(match => match.article);\n  return { route: articles.length ? 'answer-with-sources' : 'request-review', articles };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

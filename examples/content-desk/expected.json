@@ -1,0 +1,12 @@
+{
+  "queue": [
+    {
+      "id": "draft-A",
+      "handler": "copy"
+    },
+    {
+      "id": "draft-B",
+      "handler": "illustration"
+    }
+  ]
+}

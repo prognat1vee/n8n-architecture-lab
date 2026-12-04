@@ -1,0 +1,7 @@
+{
+  "fresh": [
+    { "source": "catalog", "id": "11", "rating": 2 },
+    { "source": "store", "id": "11", "rating": 4 }
+  ],
+  "skipped": 2
+}

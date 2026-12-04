@@ -1,0 +1,16 @@
+{
+  "decisions": [
+    {
+      "event": "task.opened",
+      "action": "create"
+    },
+    {
+      "event": "task.changed",
+      "action": "update"
+    },
+    {
+      "event": "sample.unknown",
+      "action": "unhandled"
+    }
+  ]
+}

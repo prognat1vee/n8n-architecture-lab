@@ -1,0 +1,72 @@
+{
+  "name": "Первый контакт и активация",
+  "nodes": [
+    {
+      "id": "48937f3a-d473-51cd-a676-30fe23bb7ad9",
+      "name": "Ручной запуск",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {}
+    },
+    {
+      "id": "125e87c4-a23a-5d8a-a126-2c87114c3047",
+      "name": "Пример входа",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: {\n  \"required\": [\n    \"role\",\n    \"slot\"\n  ],\n  \"answers\": {\n    \"role\": \"courier\"\n  }\n} }];"
+      }
+    },
+    {
+      "id": "916e96c0-9eee-5af0-b8f8-c275f8b0bf0f",
+      "name": "Обработать пример",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const missing = input.required.find(field => !String(input.answers[field] ?? '').trim());\n  return missing ? { step: 'ask', field: missing } : { step: 'review' };\n}\n\nreturn [{ json: processInput(input) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Ручной запуск": {
+      "main": [
+        [
+          {
+            "node": "Пример входа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример входа": {
+      "main": [
+        [
+          {
+            "node": "Обработать пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

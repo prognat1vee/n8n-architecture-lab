@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="232" viewBox="0 0 1040 232" role="img" aria-labelledby="title description">
+  <title id="title">Архитектура автоматизаций в n8n</title>
+  <desc id="description">17 разделов, 188 карт графов, 17 запускаемых демо. Справа показан маршрут события через две ветви обработки.</desc>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#334a59"/></pattern>
+    <linearGradient id="bg"><stop stop-color="#132836"/><stop offset="1" stop-color="#10202d"/></linearGradient>
+  </defs>
+  <rect width="1040" height="232" rx="18" fill="url(#bg)"/>
+  <rect x="580" width="460" height="232" rx="18" fill="url(#grid)"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="36" y="46" fill="#86e4d3" font-size="16" font-weight="650" letter-spacing="2">n8n  /  ПОРТФОЛИО</text>
+    <text x="34" y="105" fill="#f3f5ef" font-size="45" font-weight="650">Архитектура</text>
+    <text x="34" y="154" fill="#f3f5ef" font-size="45" font-weight="650">автоматизаций</text>
+    <text x="37" y="202" fill="#c1d3dc" font-size="19">17 разделов · 188 карт графов · 17 демо</text>
+  </g>
+  <g stroke="#79d9c8" stroke-width="3" fill="none">
+    <path d="M624 116h54q15 0 26-15l23-30q9-12 26-12h43 M678 116q16 0 27 15l23 30q9 12 26 12h42"/>
+    <path d="M830 59h22q16 0 26 15l22 28q11 14 28 14h34 M830 173h22q16 0 26-15l22-28q11-14 28-14" opacity=".66"/>
+  </g>
+  <g stroke-width="3">
+    <rect x="591" y="100" width="33" height="33" rx="9" fill="#1c434b" stroke="#88ead7"/>
+    <rect x="793" y="43" width="35" height="32" rx="8" fill="#574429" stroke="#ffd296"/>
+    <rect x="793" y="157" width="35" height="32" rx="8" fill="#233e52" stroke="#a3d5fc"/>
+    <circle cx="964" cy="116" r="13" fill="#1c434b" stroke="#88ead7"/>
+  </g>
+</svg>

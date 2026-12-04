@@ -1,0 +1,19 @@
+{
+  "actions": [
+    {
+      "reply": "reply-A",
+      "action": "reuse",
+      "card": "card-A"
+    },
+    {
+      "reply": "reply-B",
+      "action": "create",
+      "card": "demo-card-2"
+    },
+    {
+      "reply": "reply-B",
+      "action": "reuse",
+      "card": "demo-card-2"
+    }
+  ]
+}
