@@ -1,19 +1,29 @@
 {
-  "actions": [
+  "outcomes": [
     {
-      "reply": "reply-A",
-      "action": "reuse",
-      "card": "card-A"
+      "application": "reply-A",
+      "result": "Добавить контакт в комментарий сделки"
     },
     {
-      "reply": "reply-B",
-      "action": "create",
-      "card": "demo-card-2"
+      "application": "reply-B",
+      "result": "Отложить сопоставление"
     },
     {
-      "reply": "reply-B",
-      "action": "reuse",
-      "card": "demo-card-2"
+      "application": "reply-C",
+      "result": "Запросить контакт в чате"
+    },
+    {
+      "application": "reply-A",
+      "result": "Контакт уже записан"
+    }
+  ],
+  "deals": [
+    {
+      "id": "deal-A",
+      "candidate": "candidate-A",
+      "notes": [
+        "demo-contact-A"
+      ]
     }
   ]
 }

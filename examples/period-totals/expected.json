@@ -1,4 +1,17 @@
 {
-  "records": 2,
-  "units": 7
+  "casesInPeriod": 3,
+  "sheetRows": [
+    {
+      "operator": "Оператор А",
+      "total": 2,
+      "resolvedChats": 1,
+      "resolvedCalls": 1
+    },
+    {
+      "operator": "Оператор Б",
+      "total": 1,
+      "resolvedChats": 0,
+      "resolvedCalls": 0
+    }
+  ]
 }

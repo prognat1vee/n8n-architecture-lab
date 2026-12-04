@@ -43,3 +43,31 @@ for (const [change, reason] of [
     assert.equal(result.needsReview[0].reason, reason);
   });
 }
+
+test('регистрация передаёт запрос водителя менеджеру', () => {
+  const result = runExample('welcome-dialog', input => ({
+    ...input, events: [input.events[0], { id: 'help', kind: 'operator' }],
+  }));
+  assert.equal(result.stage, 'manual-review');
+  assert.deepEqual(result.actions, ['Спросить вид транспорта', 'Передать заявку менеджеру']);
+});
+
+test('реактивация учитывает уже обработанное событие из истории', () => {
+  const result = runExample('return-dialog', input => ({
+    ...input, snapshot: { state: 'handed-over', processed: ['event-A', 'event-B'] },
+  }));
+  assert.equal(result.state, 'handed-over');
+  assert.deepEqual(result.history, Array(3).fill('Повтор события пропущен'));
+});
+
+test('неоднозначное совпадение не меняет ни одну сделку', () => {
+  const result = runExample('candidate-intake', input => ({
+    ...input, deals: [...input.deals, { ...input.deals[0], id: 'deal-B', notes: [] }],
+  }));
+  assert.equal(result.outcomes[0].result, 'Отложить сопоставление');
+  assert.ok(result.deals.every(deal => deal.notes.length === 0));
+});
+
+test('ИФОТ останавливает подготовку отчёта при неизвестном сотруднике', () => {
+  assert.throws(() => runExample('period-totals', input => ({ ...input, roster: [] })), /справочник/);
+});

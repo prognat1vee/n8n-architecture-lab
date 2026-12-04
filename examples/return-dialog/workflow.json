@@ -1,5 +1,5 @@
 {
-  "name": "Повторный диалог и передача оператору",
+  "name": "Бот реактивации водителей",
   "nodes": [
     {
       "id": "8a5491d5-5988-504d-b205-81d2fedb86e1",
@@ -23,12 +23,12 @@
       "type": "n8n-nodes-base.code",
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "return [{ json: {\n  \"state\": \"open\",\n  \"intent\": \"human\",\n  \"event\": \"event-C\",\n  \"seen\": [\n    \"event-B\"\n  ]\n} }];"
+        "jsCode": "return [{ json: {\n  \"driver\": \"driver-B\",\n  \"snapshot\": {\n    \"state\": \"inactive\",\n    \"processed\": [\n      \"event-previous\"\n    ]\n  },\n  \"events\": [\n    {\n      \"id\": \"event-A\",\n      \"kind\": \"stage-changed\"\n    },\n    {\n      \"id\": \"event-A\",\n      \"kind\": \"stage-changed\"\n    },\n    {\n      \"id\": \"event-B\",\n      \"kind\": \"reply\",\n      \"intent\": \"operator\"\n    }\n  ]\n} }];"
       }
     },
     {
       "id": "d4147beb-285e-5c10-9bf5-0c8cb3ffb6f5",
-      "name": "Обработать пример",
+      "name": "Восстановить состояние беседы",
       "position": [
         480,
         0
@@ -37,7 +37,21 @@
       "type": "n8n-nodes-base.code",
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  if (input.seen.includes(input.event)) return { action: 'skip-repeat', state: input.state };\n  if (input.state === 'open' && input.intent === 'human') {\n    return { action: 'assign-operator', state: 'handed-over' };\n  }\n  return { action: 'keep-state', state: input.state };\n}\n\nreturn [{ json: processInput(input) }];"
+        "jsCode": "const { driver, snapshot, events } = $input.first().json;\nreturn [{ json: { driver, state: snapshot.state, processed: snapshot.processed, events } }];"
+      }
+    },
+    {
+      "id": "5e44ed69-ad93-5388-a7c1-fd3518ac326c",
+      "name": "Обработать смену этапа и ответ",
+      "position": [
+        720,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { driver, state, events, processed } = $input.first().json;\nconst history = [];\nlet current = state;\nconst seen = new Set(processed);\nfor (const event of events) {\n  if (seen.has(event.id)) {\n    history.push('Повтор события пропущен');\n    continue;\n  }\n  seen.add(event.id);\n  if (event.kind === 'stage-changed' && current === 'inactive') {\n    current = 'awaiting-reply';\n    history.push('Первое сообщение поставлено в очередь');\n  } else if (event.kind === 'reply' && current === 'awaiting-reply') {\n    if (event.intent === 'operator') {\n      current = 'handed-over';\n      history.push('Беседа передана оператору');\n    } else {\n      history.push('Продолжить диалог');\n    }\n  }\n}\nreturn [{ json: { driver, state: current, history } }];"
       }
     }
   ],
@@ -57,7 +71,18 @@
       "main": [
         [
           {
-            "node": "Обработать пример",
+            "node": "Восстановить состояние беседы",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Восстановить состояние беседы": {
+      "main": [
+        [
+          {
+            "node": "Обработать смену этапа и ответ",
             "type": "main",
             "index": 0
           }

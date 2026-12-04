@@ -1,5 +1,5 @@
 {
-  "name": "Отклики в CRM",
+  "name": "Онбординг водителей из Avito в Bitrix24",
   "nodes": [
     {
       "id": "44afaa1d-325f-5d1d-8a82-c1474ee13b27",
@@ -23,12 +23,12 @@
       "type": "n8n-nodes-base.code",
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "return [{ json: {\n  \"existing\": {\n    \"reply-A\": \"card-A\"\n  },\n  \"replies\": [\n    \"reply-A\",\n    \"reply-B\",\n    \"reply-B\"\n  ]\n} }];"
+        "jsCode": "return [{ json: {\n  \"applications\": [\n    {\n      \"id\": \"reply-A\",\n      \"candidate\": \"candidate-A\",\n      \"contact\": \"demo-contact-A\"\n    },\n    {\n      \"id\": \"reply-B\",\n      \"candidate\": \"candidate-B\",\n      \"contact\": \"demo-contact-B\"\n    },\n    {\n      \"id\": \"reply-C\",\n      \"candidate\": \"candidate-C\",\n      \"contact\": null\n    },\n    {\n      \"id\": \"reply-A\",\n      \"candidate\": \"candidate-A\",\n      \"contact\": \"demo-contact-A\"\n    }\n  ],\n  \"deals\": [\n    {\n      \"id\": \"deal-A\",\n      \"candidate\": \"candidate-A\",\n      \"notes\": []\n    }\n  ]\n} }];"
       }
     },
     {
       "id": "86fc78d4-23f9-585a-bb85-b557dba1e385",
-      "name": "Обработать пример",
+      "name": "Сопоставить отклики со сделками",
       "position": [
         480,
         0
@@ -37,7 +37,21 @@
       "type": "n8n-nodes-base.code",
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const cards = new Map(Object.entries(input.existing));\n  const actions = input.replies.map(reply => {\n    if (cards.has(reply)) return { reply, action: 'reuse', card: cards.get(reply) };\n    const card = 'demo-card-' + (cards.size + 1);\n    cards.set(reply, card);\n    return { reply, action: 'create', card };\n  });\n  return { actions };\n}\n\nreturn [{ json: processInput(input) }];"
+        "jsCode": "const { applications, deals } = $input.first().json;\nconst matches = applications.map(app => ({\n  ...app, dealIds: deals.filter(deal => deal.candidate === app.candidate).map(deal => deal.id),\n}));\nreturn [{ json: { matches, deals } }];"
+      }
+    },
+    {
+      "id": "af6718fb-366c-52ff-af3a-dc04424c1f3b",
+      "name": "Подготовить запись в Bitrix24",
+      "position": [
+        720,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { matches, deals } = $input.first().json;\nconst outcomes = [];\nfor (const match of matches) {\n  let result;\n  if (!match.contact) result = 'Запросить контакт в чате';\n  else if (match.dealIds.length !== 1) result = 'Отложить сопоставление';\n  else {\n    const deal = deals.find(item => item.id === match.dealIds[0]);\n    if (deal.notes.includes(match.contact)) result = 'Контакт уже записан';\n    else {\n      deal.notes.push(match.contact);\n      result = 'Добавить контакт в комментарий сделки';\n    }\n  }\n  outcomes.push({ application: match.id, result });\n}\nreturn [{ json: { outcomes, deals } }];"
       }
     }
   ],
@@ -57,7 +71,18 @@
       "main": [
         [
           {
-            "node": "Обработать пример",
+            "node": "Сопоставить отклики со сделками",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сопоставить отклики со сделками": {
+      "main": [
+        [
+          {
+            "node": "Подготовить запись в Bitrix24",
             "type": "main",
             "index": 0
           }

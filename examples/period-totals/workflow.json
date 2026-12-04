@@ -1,5 +1,5 @@
 {
-  "name": "Расчёт показателей за период",
+  "name": "Сбор данных для расчёта ИФОТ",
   "nodes": [
     {
       "id": "585d2135-ed81-54fb-9527-05441f28f4f4",
@@ -23,12 +23,12 @@
       "type": "n8n-nodes-base.code",
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "return [{ json: {\n  \"from\": \"2030-04-01\",\n  \"until\": \"2030-05-01\",\n  \"entries\": [\n    {\n      \"day\": \"2030-04-01\",\n      \"units\": 4\n    },\n    {\n      \"day\": \"2030-04-28\",\n      \"units\": 3\n    },\n    {\n      \"day\": \"2030-05-01\",\n      \"units\": 9\n    }\n  ]\n} }];"
+        "jsCode": "return [{ json: {\n  \"period\": {\n    \"from\": \"2030-04-01\",\n    \"until\": \"2030-05-01\"\n  },\n  \"roster\": [\n    \"Оператор А\",\n    \"Оператор Б\"\n  ],\n  \"cases\": [\n    {\n      \"id\": \"case-A\",\n      \"day\": \"2030-04-01\",\n      \"operator\": \"Оператор А\",\n      \"channel\": \"chat\",\n      \"resolved\": true\n    },\n    {\n      \"id\": \"case-B\",\n      \"day\": \"2030-04-20\",\n      \"operator\": \"Оператор А\",\n      \"channel\": \"call\",\n      \"resolved\": true\n    },\n    {\n      \"id\": \"case-C\",\n      \"day\": \"2030-04-30\",\n      \"operator\": \"Оператор Б\",\n      \"channel\": \"chat\",\n      \"resolved\": false\n    },\n    {\n      \"id\": \"case-A\",\n      \"day\": \"2030-04-01\",\n      \"operator\": \"Оператор А\",\n      \"channel\": \"chat\",\n      \"resolved\": true\n    },\n    {\n      \"id\": \"case-D\",\n      \"day\": \"2030-05-01\",\n      \"operator\": \"Оператор Б\",\n      \"channel\": \"call\",\n      \"resolved\": true\n    }\n  ]\n} }];"
       }
     },
     {
       "id": "5be4b9cc-0be6-5d92-98b2-c63060b712b1",
-      "name": "Обработать пример",
+      "name": "Выбрать обращения за период",
       "position": [
         480,
         0
@@ -37,7 +37,21 @@
       "type": "n8n-nodes-base.code",
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const period = input.entries.filter(row => row.day >= input.from && row.day < input.until);\n  return { records: period.length, units: period.reduce((sum, row) => sum + row.units, 0) };\n}\n\nreturn [{ json: processInput(input) }];"
+        "jsCode": "const { period, roster, cases } = $input.first().json;\nconst unique = new Map();\nfor (const item of cases) {\n  if (item.day >= period.from && item.day < period.until) unique.set(item.id, item);\n}\nreturn [{ json: { roster, cases: [...unique.values()] } }];"
+      }
+    },
+    {
+      "id": "ad80c851-e741-597d-8629-d94f96ae399a",
+      "name": "Собрать строки для Google Sheets",
+      "position": [
+        720,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { roster, cases } = $input.first().json;\nconst totals = new Map(roster.map(operator => [operator, { operator, total: 0, resolvedChats: 0, resolvedCalls: 0 }]));\nfor (const item of cases) {\n  const row = totals.get(item.operator);\n  if (!row) throw new Error('Проверьте справочник сотрудников');\n  if (!['chat', 'call'].includes(item.channel)) throw new Error('Неизвестный канал');\n  row.total += 1;\n  if (item.resolved && item.channel === 'chat') row.resolvedChats += 1;\n  if (item.resolved && item.channel === 'call') row.resolvedCalls += 1;\n}\nreturn [{ json: { casesInPeriod: cases.length, sheetRows: [...totals.values()] } }];"
       }
     }
   ],
@@ -57,7 +71,18 @@
       "main": [
         [
           {
-            "node": "Обработать пример",
+            "node": "Выбрать обращения за период",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Выбрать обращения за период": {
+      "main": [
+        [
+          {
+            "node": "Собрать строки для Google Sheets",
             "type": "main",
             "index": 0
           }

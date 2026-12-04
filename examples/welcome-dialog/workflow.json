@@ -1,5 +1,5 @@
 {
-  "name": "Первый контакт и активация",
+  "name": "Бот активации водителей",
   "nodes": [
     {
       "id": "48937f3a-d473-51cd-a676-30fe23bb7ad9",
@@ -23,12 +23,12 @@
       "type": "n8n-nodes-base.code",
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "return [{ json: {\n  \"required\": [\n    \"role\",\n    \"slot\"\n  ],\n  \"answers\": {\n    \"role\": \"courier\"\n  }\n} }];"
+        "jsCode": "return [{ json: {\n  \"deal\": {\n    \"ref\": \"deal-A\",\n    \"stage\": \"new\"\n  },\n  \"profile\": {\n    \"city\": \"Город А\"\n  },\n  \"events\": [\n    {\n      \"id\": \"event-1\",\n      \"kind\": \"start\"\n    },\n    {\n      \"id\": \"event-2\",\n      \"kind\": \"answer\",\n      \"vehicle\": \"велосипед\"\n    },\n    {\n      \"id\": \"event-2\",\n      \"kind\": \"answer\",\n      \"vehicle\": \"велосипед\"\n    }\n  ]\n} }];"
       }
     },
     {
       "id": "916e96c0-9eee-5af0-b8f8-c275f8b0bf0f",
-      "name": "Обработать пример",
+      "name": "Принять события Wazzup и CRM",
       "position": [
         480,
         0
@@ -37,7 +37,21 @@
       "type": "n8n-nodes-base.code",
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const input = $input.first().json;\n\nfunction processInput(input) {\n  const missing = input.required.find(field => !String(input.answers[field] ?? '').trim());\n  return missing ? { step: 'ask', field: missing } : { step: 'review' };\n}\n\nreturn [{ json: processInput(input) }];"
+        "jsCode": "const { deal, profile, events } = $input.first().json;\nconst seen = new Set();\nconst fresh = events.filter(event => {\n  if (seen.has(event.id)) return false;\n  seen.add(event.id);\n  return true;\n});\nreturn [{ json: { deal, profile, fresh, repeats: events.length - fresh.length } }];"
+      }
+    },
+    {
+      "id": "ccd781da-2fd9-57d7-b6d8-3818ab5f1aed",
+      "name": "Пройти шаги регистрации",
+      "position": [
+        720,
+        0
+      ],
+      "typeVersion": 2,
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { deal, profile, fresh, repeats } = $input.first().json;\nconst actions = [];\nlet stage = deal.stage;\nfor (const event of fresh) {\n  if (stage === 'new' && event.kind === 'start') {\n    actions.push('Спросить вид транспорта');\n    stage = 'awaiting-answer';\n  } else if (stage === 'awaiting-answer' && event.kind === 'answer' && event.vehicle) {\n    profile.vehicle = event.vehicle;\n    actions.push('Обновить заявку в Bitrix24');\n    stage = 'registered';\n  } else if (stage === 'awaiting-answer' && event.kind === 'operator') {\n    actions.push('Передать заявку менеджеру');\n    stage = 'manual-review';\n  }\n}\nreturn [{ json: { deal: deal.ref, stage, profile, actions, repeats } }];"
       }
     }
   ],
@@ -57,7 +71,18 @@
       "main": [
         [
           {
-            "node": "Обработать пример",
+            "node": "Принять события Wazzup и CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Принять события Wazzup и CRM": {
+      "main": [
+        [
+          {
+            "node": "Пройти шаги регистрации",
             "type": "main",
             "index": 0
           }

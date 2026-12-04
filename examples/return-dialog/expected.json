@@ -1,4 +1,9 @@
 {
-  "action": "assign-operator",
-  "state": "handed-over"
+  "driver": "driver-B",
+  "state": "handed-over",
+  "history": [
+    "Первое сообщение поставлено в очередь",
+    "Повтор события пропущен",
+    "Беседа передана оператору"
+  ]
 }

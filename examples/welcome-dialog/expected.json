@@ -1,4 +1,13 @@
 {
-  "step": "ask",
-  "field": "slot"
+  "deal": "deal-A",
+  "stage": "registered",
+  "profile": {
+    "city": "Город А",
+    "vehicle": "велосипед"
+  },
+  "actions": [
+    "Спросить вид транспорта",
+    "Обновить заявку в Bitrix24"
+  ],
+  "repeats": 1
 }
